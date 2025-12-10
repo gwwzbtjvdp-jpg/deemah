@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>اكتشف الرياض — تَجربة تفاعلية</title>
+
+  <!-- ربط ملفات الستايل والجافاسكربت -->
+  <link rel="stylesheet" href="st.css" />
+  <script defer src="st.js"></script>
+</head>
+<body>
+
+  <!-- ========== شريط أعلى الأخبار (Ticker) ========== -->
+  <div class="news-ticker">
+    <div class="news-inner">
+      <span>📰 آخر الأخبار في الرياض: افتتاح ممشى جديد في وادي حنيفة • مهرجان الورد يبدأ غداً • مبادرات بيئية جديدة</span>
+    </div>
+  </div>
+
+  <!-- ========== عنصر النجوم والخلفيات المتوهجة (canvas) ========== -->
+  <canvas id="stars-canvas" class="stars-canvas" aria-hidden="true"></canvas>
+
+  <!-- ========== الهيدر (Navbar + Language + Theme) ========== -->
+  <header class="site-header">
+    <div class="container nav-row">
+      <div class="brand">الـــريـــاض <span class="brand-emoji">🌆</span></div>
+
+      <nav class="main-nav" role="navigation" aria-label="القائمة الرئيسية">
+        <ul>
+          <li><button class="nav-btn" data-target="hero">الواجهة</button></li>
+          <li><button class="nav-btn" data-target="home">الرئيسية</button></li>
+          <li><button class="nav-btn" data-target="nature">طبيعة الرياض</button></li>
+          <li><button class="nav-btn" data-target="animals">الحيوانات والطيور</button></li>
+          <li><button class="nav-btn" data-target="reserves">المحميات الطبيعية</button></li>
+          <li><button class="nav-btn" data-target="location">الموقع الجغرافي</button></li>
+          <li><button class="nav-btn" data-target="gallery">معرض الصور</button></li>
+          <li><button class="nav-btn" data-target="contact">تواصل معنا</button></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <!-- لغة -->
+        <div class="lang-switch">
+          <button id="langAr" class="lang-btn active" data-lang="ar">عربي</button>
+          <button id="langEn" class="lang-btn" data-lang="en">EN</button>
+        </div>
+
+        <!-- تغيير الثيم -->
+        <button id="themeToggle" class="small-btn" title="تبديل ليلي/نهاري">🌙/☀️</button>
+
+        <!-- تبديل الألوان -->
+        <select id="colorSelect" class="small-select" title="تغيير لون الموقع">
+          <option value="teal">أخضر/أزور</option>
+          <option value="rose">وردي/برتقالي</option>
+          <option value="gold">ذهبي/أخضر</option>
+        </select>
+
+        <!-- زر قائمة للهواتف -->
+        <button id="menu-toggle" class="menu-toggle" aria-label="قائمة">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========== HERO / الواجهة الأولى ==========
+       خلفية من الصورة اللي بعثتيها، العنوان صغير تحت الوسط حسب طلبك -->
+  <section id="hero" class="page hero-section active" aria-label="الواجهة">
+    <div class="hero-bg" style="background-image: url('https://i.imgur.com/ljsfV43_d.png?maxwidth=1577&fidelity=high')"></div>
+    <div class="hero-overlay"></div>
+
+    <div class="hero-content container">
+      <h1 class="hero-title" data-i18n-ar="اكتشف الرياض بعيون تقنية مبتكرة !" data-i18n-en="Discover Riyadh with Innovative Tech Eyes!">
+        اكتشف الرياض بعيون تقنية مبتكرة !
+      </h1>
+      <p class="hero-sub" data-i18n-ar="رحلة سريعة تأخذك لأجمل مشاهد الرياض" data-i18n-en="A quick journey to Riyadh's most beautiful scenes">
+        رحلة سريعة تأخذك لأجمل مشاهد الرياض
+      </p>
+
+      <div class="hero-actions">
+        <button class="btn btn-primary" data-target="home">اكتشف الآن 🚀</button>
+      </div>
+
+      <!-- عداد السكان + زوار شكلي -->
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="stat-title">عدد سكان المدينة</div>
+          <div class="stat-value">7.95M+</div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-title">زوار اليوم</div>
+          <div id="visitorsCounter" class="stat-value">0</div>
+        </div>
+
+        <!-- مربع الطقس الوهمي -->
+        <div id="weatherWidget" class="weather-widget" aria-live="polite">
+          <div class="w-temp">--°C</div>
+          <div class="w-desc">جَوّ صافي ☀️</div>
+          <div class="w-city">الرياض</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Light-trail layer -->
+    <div id="lightTrail" class="light-trail" aria-hidden="true"></div>
+  </section>
+
+  <!-- ========== MAIN (الرئيسية + التصنيفات) ========= -->
+  <main id="home" class="page container" aria-label="الرئيسية">
+    <section class="section intro reveal" id="homeIntro">
+      <h2 data-i18n-ar="أهلاً بك في الرياض 👋" data-i18n-en="Welcome to Riyadh 👋">أهلاً بك في الرياض 👋</h2>
+
+      <!-- الفيديو المضمن -->
+      <div class="video-wrap">
+        <iframe width="100%" height="420" src="https://www.youtube.com/embed/vLg21ZfxUP8"
+          title="بهذا الفيديو" frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen></iframe>
+      </div>
+
+      <p class="lead-text" data-i18n-ar="text-ar" data-i18n-en="text-en">
+        مرحبًا بك في الرياض… قلب المملكة النابض بالحياة، حيث يلتقي التاريخ العريق بالطبيعة الخلابة،
+        وتتناغم الحدائق والمساحات الخضراء مع صحراء نجد المترامية. استكشف المدينة من شوارعها الحديثة،
+        معالمها البارزة، وحياتها الفطرية الغنية، واكتشف سحر الرياض كما لم تره من قبل.
+      </p>
+    </section>
+
+    <!-- التصنيفات كبطاقات -->
+    <section class="section categories reveal">
+      <h3>التصنيفات 📚</h3>
+      <div class="cards-grid">
+
+        <div class="card" data-target="nature" style="background-image: url('https://i.imgur.com/LUtbJVc_d.png?maxwidth=1136&fidelity=high')">
+          <div class="card-overlay"></div>
+          <h4>طبيعة الرياض 🌿</h4>
+        </div>
+
+        <div class="card" data-target="animals" style="background-image: url('https://i.imgur.com/zRgCnvV_d.png?maxwidth=1097&fidelity=high')">
+          <div class="card-overlay"></div>
+          <h4>الحيوانات والطيور 🐾</h4>
+        </div>
+
+        <div class="card" data-target="reserves" style="background-image: url('https://i.imgur.com/DX15oWq_d.png?maxwidth=1055&fidelity=high')">
+          <div class="card-overlay"></div>
+        
+          <h4>المحميات الطبيعية 🛡️</h4>
+        </div>
+        
+<!-- card: الموقع الجغرافي -->
+<div class="card" data-target="location" style="background-image: url('https://i.imgur.com/4IOjUux_d.png?maxwidth=995&fidelity=high')">
+  <div class="card-overlay"></div>
+  <h4>الموقع الجغرافي 📍</h4>
+</div>
+
+        <div class="card" data-target="gallery" style="background-image: url('https://i.imgur.com/wPdbFrg_d.png?maxwidth=1005&fidelity=high')">
+          <div class="card-overlay"></div>
+          <h4>معرض الصور 📸</h4>
+        </div>
+
+        <div class="card" data-target="contact" style="background-image: url('https://i.imgur.com/uy9wQR2_d.png?maxwidth=896&fidelity=high')">
+          <div class="card-overlay"></div>
+          <h4>تواصل معنا ✉️</h4>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== NATURE ========= -->
+  <section id="nature" class="page container reveal">
+    <div class="section">
+      <h2>طبيعة الرياض 🌄</h2>
+      <p class="lead-text">
+        رغم زحمة المدينة وتطورها، تحتفظ الرياض بطبيعة خلابة — من صخور طويق وهضاب نجد إلى وادي حنيفة الأخضر.
+        وادي حنيفة هو واحد من أكبر وأهم الوديان في الرياض، يمتد لأكثر من 80 كيلومتر، ويجمع بين المياه الجارية،
+        المساحات الخضراء، ومناطق للتنزه والهدوء.
+      </p>
+
+      <div class="places-grid">
+        <figure class="place-card">
+          <img src="https://i.imgur.com/QiHWoSg.jpeg" alt="وادي حنيفة">
+          <figcaption>وادي حنيفة</figcaption>
+        </figure>
+
+        <figure class="place-card">
+          <img src="https://i.imgur.com/QPhZRdG_d.png?maxwidth=480&fidelity=high" alt="محميات الملك خالد">
+          <figcaption>محمية الملك خالد الملكية</figcaption>
+        </figure>
+
+        <figure class="place-card">
+          <img src="https://i.imgur.com/ERE8KgH_d.png?maxwidth=720&fidelity=high" alt="حديقة الملك عبدالله">
+          <figcaption>حديقة الملك عبدالله</figcaption>
+        </figure>
+
+        <figure class="place-card">
+          <img src="https://i.imgur.com/ZQIWLN2_d.png?maxwidth=776&fidelity=high" alt="صحراء الدهناء">
+          <figcaption>صحراء الدهناء</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== ANIMALS ========= -->
+  <section id="animals" class="page container reveal">
+    <div class="section">
+      <h2>الحيوانات والطيور 🐾</h2>
+      <p class="lead-text">
+        في الرياض وما حولها، تحتضن الطبيعة أنواعًا من الحيوانات والطيور — من طيور مهاجرة إلى حيوانات برية.
+        عبر محميات ومنتزهات بيئية، يمكن للزائر مشاهدة الطيور والحياة البرّية في بيئتها الطبيعية.
+      </p>
+
+      <h3>بعض من الحيوانات 🐐</h3>
+      <div class="places-grid">
+        <figure class="place-card"><img src="https://i.imgur.com/ODmie2d_d.png?maxwidth=900&fidelity=high" alt="الغزال الجبلي"><figcaption>الغزال الجبلي</figcaption></figure>
+        <figure class="place-card"><img src="https://i.imgur.com/eXsAob8_d.png?maxwidth=632&fidelity=high" alt="الوعل الجبلي"><figcaption>الوعل الجبلي</figcaption></figure>
+        <figure class="place-card"><img src="https://i.imgur.com/v13fYWq.jpeg" alt="الثعالب"><figcaption>الثعالب</figcaption></figure>
+        <figure class="place-card"><img src="https://i.imgur.com/81NlxnV_d.png?maxwidth=540&fidelity=high" alt="السحالي"><figcaption>السحالي</figcaption></figure>
+      </div>
+
+      <h3>بعض من الطيور 🐦</h3>
+      <div class="places-grid">
+        <figure class="place-card"><img src="https://i.imgur.com/ExSMvgN_d.png?maxwidth=800&fidelity=high" alt="الحمام العربي"><figcaption>الحمام العربي</figcaption></figure>
+        <figure class="place-card"><img src="https://i.imgur.com/mkDQYzK_d.png?maxwidth=1280&fidelity=high" alt="العصافير المغردة"><figcaption>العصافير المغردة</figcaption></figure>
+        <figure class="place-card"><img src="https://i.imgur.com/nUQBCIn_d.png?maxwidth=1024&fidelity=high" alt="الصقور"><figcaption>الصقور</figcaption></figure>
+        <figure class="place-card"><img src="https://i.imgur.com/FpsthYS.jpeg" alt="البلبل"><figcaption>البلبل</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== RESERVES ========= -->
+  <section id="reserves" class="page container reveal">
+    <div class="section">
+      <h2>المحميات الطبيعية 🛡️</h2>
+      <p class="lead-text">
+        من أجل الحفاظ على التنوع البيولوجي في المملكة، أنشئت محميات طبيعية حول الرياض وغيرها.
+        من هذه المحميات: محمية الملك خالد الملكية (الثمامة) التي تُعد منطقة طبيعية مهمة في شمال شرق الرياض.
+        هذه المحميات توفر بيئة آمنة للحيوان والطيور البرّية، وتساعد في الحفاظ على التراث الطبيعي والبيئي لعاصمتنا.
+      </p>
+
+      <div class="video-wrap">
+        <iframe width="100%" height="360" src="https://www.youtube.com/embed/C2p-BzEt1xU"
+          title="مقطع محميات" frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen></iframe>
+      </div>
+    </div>
+  </section>
+<!-- ====== LOCATION (الموقع الجغرافي) ====== -->
+<section id="location" class="page container reveal">
+  <div class="section">
+    <h2>الموقع الجغرافي 📍</h2>
+    <p class="lead-text">
+      تقع الرياض في قلب المملكة العربية السعودية، في هضبة نجد، ما يجعلها نقطة وصل بين مختلف المناطق.
+      موقعها الاستراتيجي جعلها عاصمة تجمع بين التاريخ، التراث، التطور، والطبيعة.
+    </p>
+    
+<div class="map-link">
+  <a href="https://maps.app.goo.gl/QemnuntSxaXDgog49?g_st=ipc" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+    افتح موقع الرياض في الخريطة 🗺️
+  </a>
+</div>
+</div>
+</section>
+
+  <!-- ========== GALLERY ========= -->
+  <section id="gallery" class="page container reveal">
+    <div class="section">
+      <h2>معرض الصور 📸</h2>
+      <div class="gallery-grid">
+        <img src="https://i.imgur.com/pG8iKVW_d.png?maxwidth=500&fidelity=high" alt="">
+        <img src="https://i.imgur.com/siECZYt_d.png?maxwidth=1080&fidelity=high" alt="">
+        <img src="https://i.imgur.com/qc1OGNy_d.png?maxwidth=450&fidelity=high" alt="">
+        <img src="https://i.imgur.com/U9FxC9p_d.png?maxwidth=1024&fidelity=high" alt="">
+        <img src="https://i.imgur.com/rf29B1Q_d.png?maxwidth=800&fidelity=high" alt="">
+        <img src="https://i.imgur.com/QnAtWQN_d.png?maxwidth=640&fidelity=high" alt="">
+        <img src="https://i.imgur.com/AjxZLax.jpeg" alt="">
+        <img src="https://i.imgur.com/cO7NzKH.jpeg" alt="">
+        <img src="https://i.imgur.com/v1gGLzQ_d.png?maxwidth=413&fidelity=high" alt="">
+        <img src="https://i.imgur.com/1xIFvVD_d.png?maxwidth=662&fidelity=high" alt="">
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== CONTACT ========= -->
+  <section id="contact" class="page container reveal">
+    <div class="section">
+      <h2>تواصل معنا ✉️</h2>
+      <p class="lead-text">أرسلي لنا اقتراحك أو سؤالك — حنرد عليك قريبًا!</p>
+
+      <form id="contactForm" class="contact-form" onsubmit="return false;">
+        <label>الاسم: <input type="text" name="name" id="name" placeholder="اسمك"></label>
+        <label>البريد الالكتروني: <input type="email" name="email" id="email" placeholder="example@mail.com"></label>
+        <label>الرسالة / الاقتراح: <textarea name="message" id="message" rows="5" placeholder="اكتب رسالتك..."></textarea></label>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="sendBtn">إرسال ✉️</button>
+        </div>
+        <div id="formMsg" class="form-msg" aria-live="polite"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ========== زر اصعد للفوق ========= -->
+  <button id="toTop" title="الرجوع للأعلى" class="to-top">⤴️</button>
+
+  <!-- ========== Footer ========= -->
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <p>©️ جميع الحقوق محفوظة — موقع الرياض 2025. صمّمته ديمه ✨</p>
+      <p>تصميم عصري • تفاعلي • مناسب للهواتف</p>
+    </div>
+  </footer>
+
+  <!-- ========== بيانات ترجمة (نصوص إنجليزي) تستخدمها JS عند تبديل اللغة ========== -->
+  <script>
+    window.i18n = {
+      en: {
+        welcome: "Welcome to Riyadh 👋",
+        intro:
+          "Welcome to Riyadh… the beating heart of the Kingdom, where ancient history meets stunning nature. Explore the city’s modern streets, landmarks and rich wildlife, and discover Riyadh like never before."
+      },
+      ar: {
+        welcome: "أهلاً بك في الرياض 👋",
+        intro:
+          "مرحبًا بك في الرياض… قلب المملكة النابض بالحياة، حيث يلتقي التاريخ العريق بالطبيعة الخلابة، وتتناغم الحدائق والمساحات الخضراء مع صحراء نجد المترامية."
+      }
+    };
+
+    // إعدادات الخريطة الشكلية: يمكنك تغيير صورة الخلفية هنا إن أردت
+    // ملاحظة: الأزرار التي فوق الخريطة تفتح روابط الـ Google Maps الحقيقية في نافذة جديدة
+    const MAP_BACKGROUND = 'https://i.imgur.com/6k0b7QG.png'; // صورة شكلية (يمكن استبدالها بصور أخرى)
+    // (لو أردتي صورة محددة بدلاً من هذا الرابط قولي أعدلها)
+    document.addEventListener('DOMContentLoaded', () => {
+      const mapImg = document.getElementById('mapImage');
+      if (mapImg) {
+        mapImg.style.backgroundImage = `url("${MAP_BACKGROUND}")`;
+      }
+    });
+  </script>
+
+</body>
+</html>
